@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Civic Voice - Grievance Platform</title>
+    <style>
+        /* -------- GLOBAL PAGE STYLING -------- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f5f7fa; /* Light grey background */
+            color: #333;
+            text-align: center;
+        }
+
+        /* -------- HEADER (Logo, Title, Subtitle) -------- */
+        header {
+            background-color: #1e90ff; /* Blue top bar */
+            color: white;
+            padding: 30px 10px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 10px;
+        }
+
+        /* -------- INTRO TEXT SECTION -------- */
+        .intro {
+            padding: 30px 20px;
+        }
+
+        /* -------- ISSUES SECTION (Road, Water, etc.) -------- */
+        .issues {
+            background-color: #ffffff; /* White background for clarity */
+            padding: 20px;
+        }
+
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+        }
+
+        /* -------- EACH ISSUE CARD -------- */
+        .card {
+            background-color: #e0ecff; /* Light blue for cards */
+            border-radius: 12px;
+            padding: 20px;
+            width: 200px;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.1);
+            font-size: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card .description {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        /* -------- SUGGEST / APPRECIATE BOXES SECTION -------- */
+        .extra-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 30px 10px;
+        }
+
+        .extra-box {
+            background-color: #e0ecff; /* SAME blue as issue cards */
+            border: 1px solid #b0d1ff;
+            border-radius: 10px;
+            width: 280px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .extra-box h4 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #333; /* Heading color */
+        }
+
+        .extra-box p {
+            font-size: 14px;
+            color: #333;
+        }
+
+        /* -------- START BUTTON (BOTTOM CTA) -------- */
+        .start-button a {
+            display: inline-block;
+            margin: 30px auto;
+            padding: 12px 24px;
+            background-color: #0077cc; /* Blue button */
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .start-button a:hover {
+            background-color: #005fa3;
+        }
+
+        /* -------- FOOTER (Copyright) -------- */
+        footer {
+            padding: 15px;
+            background-color: #f0f0f0;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<header style="background-color: #1e90ff; color: white; padding: 30px 20px 40px 20px; position: relative;">
+  <div style="display: flex; justify-content: center; position: relative; align-items: center;">
+    <!-- Title centered -->
+    <div style="text-align: center; z-index: 1;">
+      <h1 style="margin: 0;">Civic Voice</h1>
+      <p style="margin: 0;">Grievance Redressal and Legal Awareness Platform</p>
+    </div>
+
+    <!-- Buttons on the right, pushed more down -->
+    <div style="position: absolute; right: 20px; top: 65%; transform: translateY(0);">
+      <a href="/role_selection?next=login"
+         style="background-color: white; color: #1e90ff; padding: 8px 16px; margin-right: 10px; text-decoration: none; border-radius: 6px; border: 1px solid white; font-weight: bold;">
+         Login
+      </a>
+      <a href="/role_selection?next=register"
+         style="background-color: white; color: #1e90ff; padding: 8px 16px; text-decoration: none; border-radius: 6px; border: 1px solid white; font-weight: bold;">
+         Register
+      </a>
+    </div>
+  </div>
+</header>
+
+
+
+    <!-- ===== INTRO SECTION ===== -->
+    <section class="intro">
+        <h2>Raise Your Voice. Know Your Rights.</h2>
+        <p>Submit complaints, track responses, and learn your legal rights – all in one place.</p>
+    </section>
+
+    <!-- ===== CIVIC ISSUE CARDS ===== -->
+    <section class="issues">
+        <h3>Common Civic Problems</h3>
+        <div class="card-container">
+
+            <!-- 🚧 Road card -->
+            <div class="card">
+                🚧 <strong>Road Infrastructure</strong>
+                <p class="description">Report potholes, damaged roads, or unsafe crossings.</p>
+            </div>
+
+            <!-- 💧 Water card -->
+            <div class="card">
+                💧 <strong>Water Supply</strong>
+                <p class="description">Leakages, contaminated water, or low pressure supply.</p>
+            </div>
+
+            <!-- ⚡ Electricity -->
+            <div class="card">
+                ⚡ <strong>Electricity</strong>
+                <p class="description">Power failures, fluctuations, or exposed wires.</p>
+            </div>
+
+            <!-- 💡 Street Light -->
+            <div class="card">
+                💡 <strong>Street Light</strong>
+                <p class="description">Non-working lights affecting night safety.</p>
+            </div>
+
+            <!-- 🗑️ Garbage -->
+            <div class="card">
+                🗑️ <strong>Waste Management</strong>
+                <p class="description">Overflowing bins or uncollected garbage.</p>
+            </div>
+
+            <!-- 🌧️ Drainage -->
+            <div class="card">
+                🌧️ <strong>Drainage</strong>
+                <p class="description">Clogged drains or water stagnation issues.</p>
+            </div>
+
+            <!-- 🔊 Noise -->
+            <div class="card">
+                🔊 <strong>Noise Issue</strong>
+                <p class="description">Loudspeakers or construction noise causing disturbance.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== SUGGEST / APPRECIATE BOXES ===== -->
+    <section class="extra-container">
+        <!-- 💡 Suggest box -->
+        <div class="extra-box">
+            <h4>💡 Want to Suggest?</h4>
+            <p>You can also submit suggestions to improve your community.</p>
+        </div>
+
+        <!-- 🙏 Appreciate box -->
+        <div class="extra-box">
+            <h4>🙏 Want to Appreciate?</h4>
+            <p>Thank local bodies for their good work and positive impact.</p>
+        </div>
+    </section>
+
+    <!-- ===== CTA BUTTON ===== -->
+    <div class="start-button">
+        <a href="/role_selection">Raise Your Voice</a>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>&copy; 2025 Civic Voice | Empowering Citizens</p>
+    </footer>
+
+</body>
+</html>

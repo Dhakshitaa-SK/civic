@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Civic Voice - Loading</title>
+
+  <!-- 🎨 STYLE: Logo animation, slow bar, full 5-second splash -->
+  <style>
+    body {
+      margin: 0;
+      background-color: #1a62fc; /* Navy blue */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    /* 🔹 Logo zooms in */
+    .logo-container {
+      animation: zoomIn 1.5s ease-in-out;
+    }
+
+    img {
+      width: 200px;
+      height: 200px;
+    }
+
+    /* 🔹 Progress bar container (delayed show) */
+    .progress-container {
+      margin-top: 25px;
+      width: 180px;
+      height: 12px;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeIn 0.5s ease-in forwards;
+      animation-delay: 1.6s; /* Show bar after logo zooms in */
+    }
+
+    /* 🔹 White bar that fills slowly over 3.2s */
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background-color: white;
+      animation: fillBar 3.2s ease-out forwards;
+      animation-delay: 1.6s;
+    }
+
+    /* 🎞️ Logo zoom effect */
+    @keyframes zoomIn {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 🎞️ Fade in bar smoothly */
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* 🎞️ Fill bar slowly to 100% */
+    @keyframes fillBar {
+      to { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🔵 Logo shows first -->
+  <div class="logo-container">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Civic Voice Logo">
+  </div>
+
+  <!-- 📊 Bar appears after logo -->
+  <div class="progress-container">
+    <div class="progress-bar"></div>
+  </div>
+
+  <!-- 🔁 Redirect after exactly 5 seconds -->
+  <script>
+    setTimeout(function () {
+      window.location.href = "{{ url_for('index') }}";
+    }, 5000); // Splash page stays for 5 seconds
+  </script>
+
+</body>
+</html>

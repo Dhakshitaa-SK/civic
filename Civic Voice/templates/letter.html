@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Civic Voice - Letter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #005599;
+            --light-bg: #f8f9fa;
+            --page-bg: #eef2f5;
+            --white-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #ddd;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Roboto', Arial, sans-serif; background-color: var(--page-bg); color: var(--text-color); line-height: 1.6; }
+        .content-wrapper { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        .user-icon { position: fixed; top: 15px; left: 15px; width: 50px; height: 50px; background-color: var(--white-bg); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--primary-color); border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 1001; transition: transform 0.2s; }
+        .user-icon:hover { transform: scale(1.1); }
+        .user-icon svg { width: 24px; height: 24px; }
+        .sidebar { height: 100%; width: 0; position: fixed; top: 0; left: 0; background-color: var(--white-bg); overflow-x: hidden; transition: 0.4s; padding-top: 60px; box-shadow: var(--shadow); z-index: 2000; }
+        .sidebar.open { width: 300px; }
+        .sidebar h2 { padding: 10px 25px; margin: 0; color: var(--primary-color); }
+        .sidebar p { padding: 10px 25px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .sidebar .closebtn { position: absolute; top: 15px; right: 25px; font-size: 36px; cursor: pointer; }
+        .tab-container { display: flex; background-color: var(--primary-color); padding: 10px; border-radius: 12px; box-shadow: var(--shadow); }
+        .tab-button { color: var(--white-bg); background: none; border: none; padding: 12px 18px; cursor: pointer; font-size: 16px; font-weight: 500; border-radius: 8px; transition: background-color 0.2s; }
+        .tab-button:hover { background-color: var(--secondary-color); }
+        .dropdown-menu { display: none; position: absolute; background: var(--white-bg); box-shadow: var(--shadow); border-radius: 8px; min-width: 200px; z-index: 100; padding: 5px; overflow: hidden; margin-top: 5px; }
+        .dropdown-menu.active { display: block; }
+        .dropdown-menu button { width: 100%; padding: 10px 15px; background: none; border: none; text-align: left; cursor: pointer; border-radius: 6px; }
+        .dropdown-menu button:hover { background-color: var(--light-bg); }
+        .main-content { margin-top: 20px; background: var(--white-bg); padding: 30px; border-radius: 12px; box-shadow: var(--shadow); }
+        input, select, textarea { width: 100%; font-size: 16px; padding: 12px; margin-top: 10px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 8px; font-family: 'Roboto', sans-serif; transition: border-color 0.2s, box-shadow 0.2s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0, 85, 153, 0.15); }
+        .btn { padding: 12px 20px; margin-right: 10px; font-size: 16px; font-weight: 500; cursor: pointer; border: none; border-radius: 8px; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--secondary-color); }
+        .btn:active { transform: translateY(1px); }
+        .letter-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding-top: 10px; }
+        .letter-card { background: var(--white-bg); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; overflow: hidden; display: flex; flex-direction: column; padding: 20px; transition: transform 0.2s, box-shadow 0.2s, border 0.2s; min-height: 250px; border: 1px solid transparent; }
+        .letter-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border: 1px solid var(--primary-color); }
+        .letter-card-title { font-size: 16px; font-weight: 700; color: var(--primary-color); margin-bottom: 10px; }
+        .letter-card-text { font-size: 14px; line-height: 1.5; height: 84px; margin-bottom: 15px; flex-grow: 1; overflow: hidden; position: relative; }
+        .letter-card-action { font-size: 13px; font-weight: 500; color: var(--secondary-color); text-align: right; margin-top: auto; }
+        .letter-card-text::after { content: "..."; position: absolute; bottom: 0; right: 0; padding-left: 8px; background: var(--white-bg); }
+        .letter-card-date { font-size: 12px; color: #777; text-align: right; margin-top: auto; }
+        .letter-card-status { font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 10px; display: inline-block; width: auto; }
+        .status-pending { color: #cc8400; background-color: #fff8eb; }
+        .status-inprogress { color: #005599; background-color: #eaf5ff; }
+        .status-resolved { color: #22863a; background-color: #eafff0; }
+        .modal-overlay { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 40px; border-radius: 12px; width: 90%; max-width: 700px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-close { color: #aaa; position: absolute; top: 15px; right: 25px; font-size: 36px; font-weight: bold; cursor: pointer; }
+        .rights-table { width: 100%; margin-top: 25px; border-collapse: collapse; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-radius: 8px; overflow: hidden; }
+        .rights-table th, .rights-table td { border: 1px solid var(--border-color); padding: 15px; text-align: left; vertical-align: top; }
+        .rights-table th { background-color: var(--light-bg); color: var(--primary-color); font-weight: 700; }
+        .rights-table td strong { font-weight: 700; color: var(--text-color); }
+        .body-type-filter { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+        .body-type-filter button { flex-grow: 1; padding: 12px; font-size: 16px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-color); background-color: #fff; border-radius: 8px; transition: all 0.2s; }
+        .body-type-filter button.active { background-color: var(--secondary-color); color: white; border-color: var(--secondary-color); }
+        .lang-switcher { margin-top: 15px; margin-bottom: 20px; }
+        .lang-switcher button { background: none; border: 1px solid var(--border-color); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+        .lang-switcher button.active { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .search-bar { margin-bottom: 20px; width: 100%; }
+        .search-bar input { width: 100%; padding: 12px 15px; font-size: 16px; border-radius: 8px; border: 1px solid var(--border-color); background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>'); background-repeat: no-repeat; background-position: right 15px center; background-size: 16px; padding-right: 40px; }
+    </style>
+</head>
+<body>
+
+    <div id="userSidebar" class="sidebar">
+        <span class="closebtn" onclick="toggleSidebar()">&times;</span>
+        <h2>User Info</h2>
+        {% if user %}
+            <p><b>User ID:</b> {{ user.User_id }}</p>
+            <p><b>Name:</b> {{ user.Username }}</p>
+            <p><b>Email:</b> {{ user.Email }}</p>
+            <p><b>Mobile:</b> {{ user.Mobile }}</p>
+            <p><b>Locality:</b> {{ user.Locality }}</p>
+            <p><b>Complaints:</b> {{ complaints_count }}</p>
+            <p><b>Demands:</b> {{ demands_count }}</p>
+        {% else %}
+            <p>No user info available.</p>
+        {% endif %}
+    </div>
+
+    <div class="user-icon" onclick="toggleSidebar()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        </svg>
+    </div>
+    
+    <div class="page-container">
+        <div class="content-wrapper">
+            <div class="tab-container">
+                <div style="position: relative;">
+                    <button class="tab-button" onclick="toggleDropdown('complaint-menu')">Complaint</button>
+                    <div id="complaint-menu" class="dropdown-menu">
+                        <button onclick="showComplaintSample()">Sample Letter</button>
+                        <button onclick="createYourOwn('Complaint')">Create Your Own</button>
+                    </div>
+                </div>
+                <div style="position: relative;">
+                    <button class="tab-button" onclick="toggleDropdown('Demand-menu')">Demand</button>
+                    <div id="Demand-menu" class="dropdown-menu">
+                        <button onclick="showDemandSample()">Sample Letter</button>
+                        <button onclick="createYourOwn('Demand')">Create Your Own</button>
+                    </div>
+                </div>
+                <button class="tab-button" onclick="createFeedbackForm()">Feedback</button>
+                <button class="tab-button" onclick="showRightsSection()">Know Your Rights</button>
+                <button class="tab-button" onclick="showViewLetters()">View Your Letters</button>
+            </div>
+
+            <div id="mainContent" class="main-content">
+                <h2>Welcome to Civic Voice</h2>
+                <p>Select an option from the menu above to get started.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="letterModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+<script>
+    const userData = { name: "{{ user.Username }}", door_no: "{{ user.Door_no }}", locality: "{{ user.Locality }}", taluk: "{{ user.Taluk }}", mobile: "{{ user.Mobile }}", email: "{{ user.Email }}" };
+    let currentSampleType = null;
+    let currentSampleSubject = "";
+    let currentCustomType = null;
+    const sampleLetters = { "Road Infrastructure": { subject: "Request for Repair of Damaged Road", body: `I am writing to bring to your attention the poor condition of the main road in our locality, which is causing great inconvenience to the residents.` }, "Water Supply": { subject: "Irregular Water Supply in Our Area", body: `We are facing severe issues with irregular water supply in our neighborhood. It has affected our daily lives and needs immediate action.` }, "Electricity": { subject: "Frequent Power Cuts", body: `Frequent power outages in our area have been causing problems to residents, especially students and small businesses. Kindly look into it.` }, "Waste Management": { subject: "Improper Garbage Collection", body: `Garbage is not being collected regularly in our area, leading to foul smell and health issues. We request immediate action.` }, "Street Light": { subject: "Non-Functional Street Lights in Our Area", body: `Several street lights in our locality are not working, resulting in poor visibility at night. This has created an unsafe environment and increases the risk of accidents and theft. Please arrange for immediate repair.` }, "Noise issues": { subject: "Noise Pollution in Our Area", body: `There is constant noise disturbance in our area, especially during night hours. Loudspeakers, vehicle horns, and other sources are making it difficult for residents to sleep or concentrate. Please regulate noise levels for a peaceful environment.` }, "Drainage": { subject: "Blocked Drainage System", body: `The drainage system in our street is blocked, resulting in water stagnation and mosquito breeding.` } };
+    const DemandLetters = { "Plant More Trees": "I suggest planting more trees in our locality to improve air quality and provide shade.", "Install Waste Segregation Bins": "Installing waste segregation bins in public areas will encourage responsible waste disposal and recycling.", "Build or Renovate Public Toilets": "There is a need to build or renovate public toilets to maintain hygiene and convenience, especially in crowded areas.", "Install Speed Breakers Near Schools": "Installing speed breakers near schools can ensure the safety of children crossing the road.", "Organize Regular Health Camps": "Conducting regular health camps in the locality can help monitor public health and provide medical assistance." };
+
+    function toggleSidebar() { document.getElementById("userSidebar").classList.toggle("open"); }
+    function toggleDropdown(menuId) { document.querySelectorAll('.dropdown-menu').forEach(menu => { if (menu.id !== menuId) { menu.classList.remove('active'); } }); document.getElementById(menuId).classList.toggle('active'); }
+    function closeAllDropdowns() { document.querySelectorAll('.dropdown-menu').forEach(menu => { menu.classList.remove('active'); }); }
+
+    function showComplaintSample() {
+        closeAllDropdowns();
+        const content = `<h3>Select a Sample Complaint</h3><select class="category-select" onchange="loadLetter(this.value, 'complaint')"><option value="">--Select Category--</option>${Object.keys(sampleLetters).map(cat => `<option value="${cat}">${cat}</option>`).join("")}</select><div id="letterContainer"></div>`;
+        document.getElementById("mainContent").innerHTML = content;
+    }
+
+    function showDemandSample() {
+        closeAllDropdowns();
+        const content = `<h3>Select a Sample Demand</h3><select class="category-select" onchange="loadLetter(this.value, 'Demand')"><option value="">--Select Category--</option>${Object.keys(DemandLetters).map(cat => `<option value="${cat}">${cat}</option>`).join("")}</select><div id="letterContainer"></div>`;
+        document.getElementById("mainContent").innerHTML = content;
+    }
+
+    function createYourOwn(type) {
+        closeAllDropdowns();
+        currentCustomType = type;
+        const content = `<h3>Create Your Own ${type}</h3><label>Select Municipal / Panchayat:</label><select id="authority" onchange="document.getElementById('otherAuthority').style.display = this.value === 'Other' ? 'block' : 'none';" required><option value="">-- Select Your Local Body --</option><option value="Alandur Municipality">Alandur Municipality</option><option value="Ambur Municipality">Ambur Municipality</option><option value="Annur Town Panchayat">Annur Town Panchayat</option><option value="Arakkonam Municipality">Arakkonam Municipality</option><option value="Aravakurichi Town Panchayat">Aravakurichi Town Panchayat</option><option value="Arcot Municipality">Arcot Municipality</option><option value="Ariyalur Municipality">Ariyalur Municipality</option><option value="Avadi Corporation">Avadi Corporation</option><option value="Avinashi Town Panchayat">Avinashi Town Panchayat</option><option value="Bhavani Municipality">Bhavani Municipality</option><option value="Bodinayakanur Municipality">Bodinayakanur Municipality</option><option value="Chengalpattu Municipality">Chengalpattu Municipality</option><option value="Chidambaram Municipality">Chidambaram Municipality</option><option value="Coimbatore City Municipal Corporation">Coimbatore City Municipal Corporation</option><option value="Coonoor Municipality">Coonoor Municipality</option><option value="Cuddalore Municipality">Cuddalore Municipality</option><option value="Dharmapuri Municipality">Dharmapuri Municipality</option><option value="Dindigul Corporation">Dindigul Corporation</option><option value="Erode City Municipal Corporation">Erode City Municipal Corporation</option><option value="Gobichettipalayam Municipality">Gobichettipalayam Municipality</option><option value="Greater Chennai Corporation">Greater Chennai Corporation</option><option value="Gudalur Town Panchayat">Gudalur Town Panchayat</option><option value="Gudiyatham Municipality">Gudiyatham Municipality</option><option value="Hosur Corporation">Hosur Corporation</option><option value="Irugur Town Panchayat">Irugur Town Panchayat</option><option value="Kanchipuram Corporation">Kanchipuram Corporation</option><option value="Karaikudi Municipality">Karaikudi Municipality</option><option value="Karamadai Town Panchayat">Karamadai Town Panchayat</option><option value="Karur Municipality">Karur Municipality</option><option value="Kodaikanal Municipality">Kodaikanal Municipality</option><option value="Kumarapalayam Municipality">Kumarapalayam Municipality</option><option value="Kumbakonam Corporation">Kumbakonam Corporation</option><option value="Madurai Corporation">Madurai Corporation</option><option value="Mannargudi Municipality">Mannargudi Municipality</option><option value="Mayiladuthurai Municipality">Mayiladuthurai Municipality</option><option value="Mettupalayam Municipality">Mettupalayam Municipality</option><option value="Mettur Municipality">Mettur Municipality</option><option value="Nagercoil Corporation">Nagercoil Corporation</option><option value="Nagapattinam Municipality">Nagapattinam Municipality</option><option value="Namakkal Municipality">Namakkal Municipality</option><option value="Palani Municipality">Palani Municipality</option><option value="Pallavaram Municipality">Pallavaram Municipality</option><option value="Panruti Municipality">Panruti Municipality</option><option value="Perambalur Municipality">Perambalur Municipality</option><option value="Periyanaickenpalayam Town Panchayat">Periyanaickenpalayam Town Panchayat</option><option value="Perundurai Town Panchayat">Perundurai Town Panchayat</option><option value="Pollachi Municipality">Pollachi Municipality</option><option value="Pudukkottai Municipality">Pudukkottai Municipality</option><option value="Rajapalayam Municipality">Rajapalayam Municipality</option><option value="Ramanathapuram Municipality">Ramanathapuram Municipality</option><option value="Ranipet Municipality">Ranipet Municipality</option><option value="Salem City Municipal Corporation">Salem City Municipal Corporation</option><option value="Sivakasi Corporation">Sivakasi Corporation</option><option value="Srivilliputhur Municipality">Srivilliputhur Municipality</option><option value="Sulur Town Panchayat">Sulur Town Panchayat</option><option value="Tambaram Corporation">Tambaram Corporation</option><option value="Tenkasi Municipality">Tenkasi Municipality</option><option value="Thanjavur Corporation">Thanjavur Corporation</option><option value="Theni Allinagaram Municipality">Theni Allinagaram Municipality</option><option value="Thoothukudi Corporation">Thoothukudi Corporation</option><option value="Tiruchirappalli City Corporation">Tiruchirappalli City Corporation</option><option value="Tirunelveli City Municipal Corporation">Tirunelveli City Municipal Corporation</option><option value="Tirupathur Municipality">Tirupathur Municipality</option><option value="Tiruppur City Corporation">Tiruppur City Corporation</option><option value="Tiruvannamalai Municipality">Tiruvannamalai Municipality</option><option value="Udagamandalam (Ooty) Municipality">Udagamandalam (Ooty) Municipality</option><option value="Udumalpet Municipality">Udumalpet Municipality</option><option value="Vaniyambadi Municipality">Vaniyambadi Municipality</option><option value="Vellore Corporation">Vellore Corporation</option><option value="Villupuram Municipality">Villupuram Municipality</option><option value="Virudhunagar Municipality">Virudhunagar Municipality</option><option value="Other">Other</option></select><input type="text" id="otherAuthority" placeholder="Please enter your local body name" style="display:none; margin-top: 5px;"><label>${type} Category:</label><select id="category" onchange="document.getElementById('otherCategory').style.display = this.value === 'Other' ? 'block' : 'none';"><option value="">--Select Category--</option>${type === 'Complaint' ? `<option>Road Infrastructure</option><option>Water Supply</option><option>Electricity</option><option>Waste Management</option>` : `<option>Plant More Trees</option><option>Install Waste Segregation Bins</option>`}<option>Other</option></select><input type="text" id="otherCategory" placeholder="Enter your category" style="display:none;" /><input placeholder="Subject" id="subject" required /><input placeholder="Locality where you face the issue" id="issue_locality" required /><p style="margin-top: 15px; margin-bottom: 0; font-weight: 500;">Respected Sir/Madam,</p><textarea placeholder="Enter the body of your letter here..." id="body" rows="8"></textarea><div style="margin-top: 20px;"><button class="btn btn-primary" onclick="generateCustomLetter()">Preview</button></div>`;
+        document.getElementById("mainContent").innerHTML = content;
+    }
+
+    function generateCustomLetter() {
+        const authority = document.getElementById("authority").value; const subject = document.getElementById("subject").value; const body = document.getElementById("body").value;
+        if (!authority || !subject || !body) { alert("⚠️ Please fill all required fields before preview."); return; }
+        const today = new Date().toLocaleDateString('en-CA');
+        const previewContent = `<div style="text-align:left; font-family:'Roboto', sans-serif; line-height:1.6;"><p><strong>From:</strong><br>${userData.name}<br>${userData.door_no}, ${userData.locality}, ${userData.taluk}<br>Mobile: ${userData.mobile}<br>Email: ${userData.email}</p><p><strong>To:</strong><br>The Municipal/Panchayat Authority,<br>${authority}</p><hr style="margin: 15px 0;"><p><strong>Date:</strong> ${today}</p><p><strong>Subject:</strong> ${subject}</p><br><p>Respected Sir/Madam,</p><p>${body.replace(/\n/g, "<br>")}</p><br><p>Thanking you,<br>Yours sincerely,<br><strong>${userData.name}</strong></p></div><div style="margin-top: 20px;"><button class="btn btn-primary" onclick="submitCustomLetter()">Submit Letter</button></div>`;
+        const modalContent = document.getElementById("modalContent");
+        modalContent.innerHTML = previewContent;
+        document.getElementById('letterModal').style.display = 'block';
+    }
+
+    function loadLetter(category, type) {
+        currentSampleType = type.toLowerCase();
+        let subject, body;
+        if (type === 'complaint') { subject = sampleLetters[category].subject; body = sampleLetters[category].body; } else { subject = `Demand: ${category}`; body = DemandLetters[category]; }
+        currentSampleSubject = subject;
+        const letterHTML = `<h4>Edit Sample Letter</h4><p style="color: #777;">You can make changes to the text below before submitting.</p><textarea id="letterText" rows="15">From:\n${userData.name}\n${userData.locality}\n\nTo:\nThe Municipal/Panchayat Authority\n${category}\n\nSubject: ${subject}\n\nRespected Sir/Madam,\n\n${body}\n\nThanking you,\nYours sincerely,\n${userData.name}</textarea><div style="margin-top:20px;"><button class="btn btn-primary" onclick="previewSampleLetter()">Preview</button></div>`;
+        document.getElementById("letterContainer").innerHTML = letterHTML;
+    }
+
+    function previewSampleLetter() {
+        const editedLetter = document.getElementById("letterText").value;
+        if (!editedLetter) { alert("The letter content is empty."); return; }
+        const subjectMatch = editedLetter.match(/Subject: (.*)/);
+        const subject = subjectMatch ? subjectMatch[1].trim() : "[No Subject Found]";
+        const bodyMatch = editedLetter.match(/Respected Sir\/Madam,([\s\S]*?)Thanking you/i);
+        const body = bodyMatch ? bodyMatch[1].trim() : "[No Body Found]";
+        const today = new Date().toLocaleDateString('en-CA');
+        const previewContent = `<div style="text-align:left; font-family:'Roboto', sans-serif; line-height:1.6;"><p><strong>From:</strong><br>${userData.name}<br>${userData.door_no}, ${userData.locality}, ${userData.taluk}<br>Mobile: ${userData.mobile}<br>Email: ${userData.email}</p><p><strong>To:</strong><br>The Municipal/Panchayat Authority</p><hr style="margin: 15px 0;"><p><strong>Date:</strong> ${today}</p><p><strong>Subject:</strong> ${subject}</p><br><p>Respected Sir/Madam,</p><p>${body.replace(/\n/g, "<br>")}</p><br><p>Thanking you,<br>Yours sincerely,<br><strong>${userData.name}</strong></p></div><div style="margin-top: 20px;"><button class="btn btn-primary" onclick="submitLetter()">Submit Letter</button></div>`;
+        const modalContent = document.getElementById("modalContent");
+        modalContent.innerHTML = previewContent;
+        document.getElementById('letterModal').style.display = 'block';
+    }
+
+    function submitLetter() {
+        const editedLetter = document.getElementById("letterText").value;
+        const bodyMatch = editedLetter.match(/Respected Sir\/Madam,([\s\S]*?)Thanking you/i);
+        const body = bodyMatch ? bodyMatch[1].trim() : "No body content found.";
+        const payload = { type: currentSampleType, subject: currentSampleSubject, body: body };
+        fetch("/submit_letter", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign(payload, userData)) }).then(res => res.json()).then(data => { alert(data.message); if (data.success) { location.reload(); } });
+    }
+
+    function submitCustomLetter() {
+        const payload = { type: currentCustomType, authority: document.getElementById("authority").value, category: document.getElementById("category").value === "Other" ? document.getElementById("otherCategory").value : document.getElementById("category").value, subject: document.getElementById("subject").value, body: document.getElementById("body").value, issue_locality: document.getElementById("issue_locality").value };
+        fetch("/submit_letter", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign(payload, userData)) }).then(res => res.json()).then(data => { alert(data.message); if (data.success) { document.getElementById('letterModal').style.display = 'none'; location.reload(); } });
+    }
+
+    function createFeedbackForm() {
+        const content = `<h3>Feedback Form</h3><p>Have feedback for us or the platform? Please let us know.</p><label for="feedbackType" style="display:block; margin-top:15px; font-weight:500;">Feedback Type:</label><select id="feedbackType" required><option value="">-- Select a Type --</option><option value="Demand">Demand</option><option value="Appreciation">Appreciation</option><option value="Complaint">Complaint</option><option value="Other">Other</option></select><label for="feedbackLocality" style="display:block; margin-top:15px; font-weight:500;">Your Locality:</label><input placeholder="Your Locality" id="feedbackLocality" value="${userData.locality}" required /><label for="message" style="display:block; margin-top:15px; font-weight:500;">Your Message:</label><textarea placeholder="Your Message" id="message" rows="6"></textarea><label style="display:block; margin-top:15px; font-weight:500;">Your Rating:</label><div id="starRating" style="font-size:30px; cursor:pointer; color: #ccc;"><span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span></div><input type="hidden" id="rating" value="0" /><div style="margin-top:20px;"><button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback</button></div>`;
+        document.getElementById("mainContent").innerHTML = content;
+        const stars = document.querySelectorAll('#starRating span');
+        stars.forEach(star => {
+            star.addEventListener('click', function() { const ratingValue = this.dataset.value; document.getElementById('rating').value = ratingValue; stars.forEach(s => { s.style.color = s.dataset.value <= ratingValue ? 'gold' : '#ccc'; }); });
+            star.addEventListener('mouseover', function() { const hoverValue = this.dataset.value; stars.forEach(s => { s.style.color = s.dataset.value <= hoverValue ? 'gold' : '#ccc'; }); });
+            star.addEventListener('mouseout', function() { const currentRating = document.getElementById('rating').value; stars.forEach(s => { s.style.color = s.dataset.value <= currentRating ? 'gold' : '#ccc'; }); });
+        });
+    }
+
+    function submitFeedback() {
+        const payload = { message: document.getElementById("message").value, rating: document.getElementById("rating").value, feedback_type: document.getElementById("feedbackType").value, locality: document.getElementById("feedbackLocality").value };
+        if (!payload.feedback_type || !payload.locality || !payload.message || payload.rating === "0") { alert("Please fill all fields and select a star rating before submitting."); return; }
+        fetch("/submit_feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(res => res.json()).then(data => { alert(data.message || "Feedback submitted!"); if (data.success) { location.reload(); } });
+    }
+
+    function showViewLetters() {
+        const content = `<h3>Your Submitted Letters</h3><h4>Complaints</h4><div class="letter-gallery">{% for complaint in complaints %}<div class="letter-card" data-type="complaint" data-id="{{ complaint.Complaint_id }}"><div class="letter-card-title">{{ complaint.Subject }}</div><div class="letter-card-text">{{ complaint.Body }}</div><div><span class="letter-card-status status-{{ complaint.Status.lower().replace(' ', '') }}">{{ complaint.Status }}</span></div><div class="letter-card-date">{{ complaint.Date_submitted }}</div><div class="letter-card-action">View Letter →</div></div>{% endfor %}</div><h4>Demands</h4><div class="letter-gallery">{% for demand in demands %}<div class="letter-card" data-type="demand" data-id="{{ demand.Demand_id }}"><div class="letter-card-title">{{ demand.Subject }}</div><div class="letter-card-text">{{ demand.Body }}</div><div><span class="letter-card-status status-{{ demand.Status.lower().replace(' ', '') }}">{{ demand.Status }}</span></div><div class="letter-card-date">{{ demand.Date_submitted }}</div><div class="letter-card-action">View Letter →</div></div>{% endfor %}</div><h4>Feedback</h4><div class="letter-gallery">{% for feedback in feedbacks %}<div class="letter-card" data-type="feedback" data-id="{{ feedback.Feedback_id }}"><div class="letter-card-title">Feedback: {{ feedback.Feedback_type|default('No Type') }}</div><div class="letter-card-text">{{ feedback.Message }}</div><div class="letter-card-date">{{ feedback.Date_submitted }}</div><div class="letter-card-action">View Letter →</div></div>{% endfor %}</div>`;
+        document.getElementById("mainContent").innerHTML = content;
+        setTimeout(() => {
+            document.querySelectorAll(".letter-card").forEach(card => {
+                card.addEventListener("click", function() {
+                    const letterType = this.dataset.type; // CORRECTED THIS LINE
+                    const letterId = this.dataset.id;
+                    fetch(`/get_letter/${letterType}/${letterId}`).then(res => res.json()).then(data => { if (data.success) { viewFullLetter(data.letter); } else { alert("Could not retrieve letter details."); } });
+                });
+            });
+        }, 50);
+    }
+
+    function viewFullLetter(letter) {
+        const fullContent = `<div style="text-align:left; font-family:'Roboto', sans-serif; line-height:1.6;"><p><b>From:</b><br>${letter.from_name}<br>${letter.from_address}<br>Mobile: ${letter.from_mobile}<br>Email: ${letter.from_email}</p>${letter.to ? `<p><b>To:</b><br>The Municipal/Panchayat Authority</p>` : ""}<p><b>Date:</b> ${letter.date}</p><hr style="margin: 15px 0;"><p><b>Subject: </b>${letter.subject}</p><br><p>Respected Sir/Madam,</p><p style="white-space: pre-wrap;">${letter.body}</p><br><p>Yours sincerely,<br><b>${letter.from_name}</b></p></div>`;
+        const modalContent = document.getElementById("modalContent");
+        modalContent.innerHTML = fullContent;
+        document.getElementById('letterModal').style.display = 'block';
+    }
+
+    const modal = document.getElementById('letterModal');
+    const closeBtn = document.querySelector('.modal-close');
+    if (closeBtn) { closeBtn.onclick = function() { modal.style.display = 'none'; } }
+    window.onclick = function(event) { if (event.target == modal) { modal.style.display = 'none'; } }
+
+    let rightsData = []; 
+    async function showRightsSection() {
+        closeAllDropdowns();
+        const mainContent = document.getElementById("mainContent");
+        mainContent.innerHTML = '<h3>Loading rights information...</h3>';
+        try {
+            if (rightsData.length === 0) {
+                const response = await fetch('/get_rights');
+                if (!response.ok) throw new Error('Network response was not OK');
+                rightsData = await response.json();
+            }
+            renderRightsView('All', 'en', ''); 
+        } catch (error) {
+            mainContent.innerHTML = '<h3>Sorry, could not load information. Please try again later.</h3>';
+            console.error('Error fetching rights:', error);
+        }
+    }
+
+   // Replace your existing renderRightsView function with this one
+
+function renderRightsView(bodyType = 'All', lang = 'en', searchTerm = '') {
+    const title = lang === 'ta' ? 'உங்கள் உரிமைகளை அறிந்து கொள்ளுங்கள் ⚖️' : 'Know Your Rights ⚖️';
+    const intro = lang === 'ta' 
+        ? 'உங்கள் உள்ளாட்சி வகையைத் தேர்ந்தெடுத்து தொடர்புடைய உரிமைகளைக் காணவும்.' 
+        : 'Select your local body type to view the relevant rights.';
+
+    const tableHeaders = lang === 'ta'
+        ? { right: 'உரிமை / சட்டம்', explanation: 'விளக்கம்' }
+        : { right: 'Right / Act', explanation: 'Explanation' };
+    
+    const lowercasedSearchTerm = searchTerm.toLowerCase();
+
+    let filteredRights = bodyType === 'All' 
+        ? rightsData 
+        : rightsData.filter(right => right.Applicable_To === bodyType || right.Applicable_To === 'All');
+
+    if (lowercasedSearchTerm) {
+        filteredRights = filteredRights.filter(right => {
+            const title = right.Right_title.toLowerCase();
+            const explainEng = right.Explain_Eng.toLowerCase();
+            const explainTam = right.Explain_Tam.toLowerCase();
+            return title.includes(lowercasedSearchTerm) || 
+                   explainEng.includes(lowercasedSearchTerm) || 
+                   explainTam.includes(lowercasedSearchTerm);
+        });
+    }
+
+    const content = `
+        <h3>${title}</h3>
+        <p>${intro}</p>
+
+        <div class="body-type-filter">
+            <button onclick="renderRightsView('Panchayat', '${lang}', document.getElementById('rightsSearchInput').value)" class="${bodyType === 'Panchayat' ? 'active' : ''}">Panchayat / பஞ்சாயத்து</button>
+            <button onclick="renderRightsView('Municipal', '${lang}', document.getElementById('rightsSearchInput').value)" class="${bodyType === 'Municipal' ? 'active' : ''}">Municipal / நகராட்சி</button>
+        </div>
+
+        <div class="lang-switcher">
+            <button onclick="renderRightsView('${bodyType}', 'en', document.getElementById('rightsSearchInput').value)" class="${lang === 'en' ? 'active' : ''}">English</button>
+            <button onclick="renderRightsView('${bodyType}', 'ta', document.getElementById('rightsSearchInput').value)" class="${lang === 'ta' ? 'active' : ''}">தமிழ்</button>
+        </div>
+
+        <div class="search-bar">
+            <input 
+                type="search" 
+                id="rightsSearchInput" 
+                placeholder="Search for a right (e.g., water, road, RTI)..." 
+                value="${searchTerm}"
+                oninput="renderRightsView('${bodyType}', '${lang}', this.value)">
+        </div>
+
+        <table class="rights-table">
+            <thead>
+                <tr>
+                    <th>${tableHeaders.right}</th>
+                    <th>${tableHeaders.explanation}</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${filteredRights.map(right => `
+                    <tr>
+                        <td>
+                            <strong>${right.Right_title}</strong>
+                            <br>
+                            <small>(${right.Article})</small>
+                        </td>
+                        <td>${lang === 'ta' ? right.Explain_Tam : right.Explain_Eng}</td>
+                    </tr>
+                `).join('')}
+                ${filteredRights.length === 0 ? `<tr><td colspan="2">No rights found matching your search.</td></tr>` : ''}
+            </tbody>
+        </table>
+    `;
+    document.getElementById("mainContent").innerHTML = content;
+
+    // --- THIS IS THE FIX ---
+    // After redrawing the content, find the search input and put the focus back on it.
+    const searchInput = document.getElementById('rightsSearchInput');
+    searchInput.focus();
+    // Move the cursor to the end of the text.
+    searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+}
+
+
+</script>
+
+</body>
+</html>

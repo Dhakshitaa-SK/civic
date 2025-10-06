@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Select Role - Civic Voice</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url("{{ url_for('static', filename='background.jpg') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .role-box {
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+      color: #003087;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 12px 30px;
+      margin: 10px 0;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      width: 100%;
+    }
+
+    .admin-btn, .user-btn {
+      background-color: #0043d3;
+    }
+
+    .admin-btn:hover, .user-btn:hover {
+      background-color: #002f99;
+    }
+  </style>
+</head>
+<body>
+
+<div class="role-box">
+  <h2>Select Your Role</h2>
+  <p>Choose how you want to use the Civic Voice platform:</p>
+
+  <form method="POST">
+    <input type="hidden" name="next" value="{{ next_step }}">
+    
+    <button type="submit" name="role" value="public_user" class="user-btn">
+        Continue as Public User
+    </button>
+    
+    <button type="submit" name="role" value="admin" class="admin-btn" style="margin-top: 20px;">
+        Continue as Admin
+    </button>
+</form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Detailed View - {{ locality }}</title>
+    <style>
+        /* --- REDESIGNED & COMPACT STYLES --- */
+
+        /* 1. Global Styles for a cleaner look */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 20px; 
+            background-color: #f9f9f9;
+            color: #333;
+            font-size: 14px;
+        }
+
+        /* 2. Header and Links */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            white-space: nowrap; /* Prevents title from wrapping on its own */
+        }
+        .header a { 
+            text-decoration: none; 
+            background-color: #007bff; 
+            color: white; 
+            padding: 8px 12px;
+            border-radius: 5px; 
+            font-size: 13px;
+            transition: background-color 0.2s;
+            flex-shrink: 0; /* Prevents button from shrinking */
+        }
+        .header a:hover {
+            background-color: #0056b3;
+        }
+
+        /* 3. Compact Filter Bar */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            background-color: #fff;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .filter-bar label {
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .filter-bar select, .filter-bar button {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .filter-bar button {
+            background-color: #28a745;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        .filter-bar button:hover {
+            background-color: #218838;
+        }
+
+        /* 4. Cleaner Table Design with Vertical Lines */
+        table { 
+            width: 100%; 
+            border-collapse: collapse;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td { 
+            padding: 10px 12px;
+            text-align: left; 
+            /* MODIFIED: Darker horizontal lines */
+            border-bottom: 1px solid #ccc; 
+            vertical-align: middle;
+        }
+        /* MODIFIED: Darker vertical lines */
+        th:not(:last-child),
+        td:not(:last-child) {
+            border-right: 1px solid #ccc;
+        }
+        th { 
+            background-color: #f8f9fa;
+            font-weight: bold;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #212529;
+        }
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* 5. Smaller Buttons and Forms in Table */
+        .view-letter-btn {
+            background-color: #6c757d; color: white; border: none; padding: 5px 10px; font-size: 12px; border-radius: 4px; cursor: pointer;
+        }
+        td form {
+            display: flex; align-items: center; gap: 5px; margin: 0;
+        }
+        td form select, td form input, td form button {
+            padding: 5px; font-size: 12px; border: 1px solid #ccc; border-radius: 4px;
+        }
+        td form input {
+            width: 100px;
+        }
+        td form button {
+            background-color: #007bff; color: white; border: none; cursor: pointer; padding: 5px 10px;
+        }
+
+        /* Status Colors & Helpers */
+        .status-pending { color: #fd7e14; font-weight: bold; }
+        .status-resolved { color: #28a745; font-weight: bold; }
+        .status-inprogress { color: #17a2b8; font-weight: bold; }
+        .date-column { white-space: nowrap; width: 1%; }
+
+        /* Modal styles (unchanged) */
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 30px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 8px; position: relative; }
+        .modal-close { color: #aaa; position: absolute; top: 10px; right: 20px; font-size: 28px; font-weight: bold; cursor: pointer; }
+        #letter-content { line-height: 1.6; }
+
+        /* NEW: Media query for responsive header */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="letterModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="letter-content"></div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>Detailed View: {{ locality }}</h1>
+        <a href="{{ url_for('admin_dashboard') }}">⬅️ Back to Dashboard</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="GET" action="{{ url_for('admin_detailed_view') }}" class="filter-bar">
+        <label for="sort">Sort By:</label>
+        <select name="sort" id="sort">
+            <option value="desc" {% if current_sort == 'desc' %}selected{% endif %}>Newest First</option>
+            <option value="asc" {% if current_sort == 'asc' %}selected{% endif %}>Oldest First</option>
+        </select>
+
+        <label for="type">Type:</label>
+        <select name="type" id="type">
+            <option value="all" {% if current_type == 'all' %}selected{% endif %}>All Types</option>
+            <option value="Complaint" {% if current_type == 'Complaint' %}selected{% endif %}>Complaints</option>
+            <option value="Demand" {% if current_type == 'Demand' %}selected{% endif %}>Demands</option>
+        </select>
+
+        <label for="status">Status:</label>
+        <select name="status" id="status">
+            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+            <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="In Progress" {% if current_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+            <option value="Resolved" {% if current_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+        </select>
+
+        <button type="submit">Apply</button>
+    </form>
+ 
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Letter ID</th>
+                <th class="date-column">Date Submitted</th>
+                <th>User</th>
+                <th>Subject</th>
+                <th>View Letter</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for letter in letters %}
+            <tr>
+                <td>{{ letter.Type }}</td>
+                <td>{{ letter.Letter_id }}</td>
+                <td class="date-column">{{ letter.Date_submitted }}</td>
+                <td>{{ letter.Username }}</td>
+                <td>{{ letter.Subject }}</td>
+                <td>
+                    <button class="view-letter-btn" data-type="{{ letter.Type }}" data-id="{{ letter.Letter_id }}">View</button>
+                </td>
+                <td class="status-{{ letter.Status.lower().replace(' ', '') }}">{{ letter.Status }}</td>
+                <td class="date-column">
+                    {{ letter.Updated_on if letter.Updated_on else 'N/A' }}
+                </td>
+                <td>
+                    <form action="{{ url_for('update_letter_status') }}" method="POST">
+                        <input type="hidden" name="letter_id" value="{{ letter.Letter_id }}">
+                        <input type="hidden" name="letter_type" value="{{ letter.Type }}">
+                        <select name="status">
+                            <option value="Pending" {% if letter.Status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if letter.Status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if letter.Status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                        </select>
+                        <input type="text" name="remarks" placeholder="Remarks...">
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        // All JavaScript functionality is preserved and requires no changes.
+        const modal = document.getElementById('letterModal');
+        const closeBtn = document.querySelector('.modal-close');
+        const letterContent = document.getElementById('letter-content');
+
+        document.querySelectorAll('.view-letter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const letterType = this.dataset.type.toLowerCase();
+                const letterId = this.dataset.id;
+                
+                letterContent.innerHTML = '<p>Loading letter...</p>';
+                modal.style.display = 'block';
+
+                fetch(`/get_letter/${letterType}/${letterId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const letter = data.letter;
+                            const formalLetterHTML = `
+                                <p>
+                                    <strong>From:</strong><br>
+                                    ${letter.from_name}<br>
+                                    ${letter.from_address}<br>
+                                    Mobile: ${letter.from_mobile}<br>
+                                    Email: ${letter.from_email}
+                                </p>
+                                <p>
+                                    <strong>To:</strong><br>
+                                    The Municipal/Panchayat Authority,<br>
+                                    ${letter.to_locality || '{{ locality }}'}
+                                </p>
+                                <hr>
+                                <p><strong>Date:</strong> ${letter.date}</p>
+                                <p><strong>Subject:</strong> ${letter.subject}</p>
+                                <br>
+                                <p>Respected Sir/Madam,</p>
+                                <p>${letter.body.replace(/\\n/g, '<br>')}</p>
+                                <br>
+                                <p>Thanking you,</p>
+                                <p>
+                                    Yours sincerely,<br>
+                                    <strong>${letter.from_name}</strong>
+                                </p>
+                            `;
+                            letterContent.innerHTML = formalLetterHTML;
+                        } else {
+                            letterContent.innerHTML = '<p>Error: Could not load the letter.</p>';
+                        }
+                    });
+            });
+        });
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>
